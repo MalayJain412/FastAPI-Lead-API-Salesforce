@@ -1,0 +1,164 @@
+{
+	"info": {
+		"name": "Salesforce Lead API",
+		"description": "FastAPI REST API for managing Salesforce Leads via OAuth 2.0 refresh token flow",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/",
+					"host": ["{{baseUrl}}"],
+					"path": [""]
+				}
+			}
+		},
+		{
+			"name": "OAuth",
+			"item": [
+				{
+					"name": "Get Auth URL",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/oauth/url",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "oauth", "url"]
+						},
+						"description": "Returns the Salesforce authorization URL. Open this URL in a browser to log in and authorize the app."
+					}
+				},
+				{
+					"name": "OAuth Callback",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/oauth/callback?code=YOUR_AUTH_CODE",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "oauth", "callback"],
+							"query": [
+								{
+									"key": "code",
+									"value": "YOUR_AUTH_CODE",
+									"description": "Authorization code from Salesforce redirect"
+								}
+							]
+						},
+						"description": "Exchange auth code for refresh token. Copy SF_REFRESH_TOKEN to your .env file."
+					}
+				}
+			]
+		},
+		{
+			"name": "Leads",
+			"item": [
+				{
+					"name": "Get All Leads",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/leads",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "leads"]
+						}
+					}
+				},
+				{
+					"name": "Get Leads Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/leads/summary",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "leads", "summary"]
+						},
+						"description": "Returns lead count grouped by Status"
+					}
+				},
+				{
+					"name": "Create Lead",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"FirstName\": \"John\",\n\t\"LastName\": \"Doe\",\n\t\"Company\": \"Acme Corp\",\n\t\"Email\": \"john.doe@example.com\",\n\t\"Status\": \"Open - Not Contacted\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/leads",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "leads"]
+						}
+					}
+				},
+				{
+					"name": "Update Lead",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n\t\"Status\": \"Working - Contacted\",\n\t\"Email\": \"john.updated@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/leads/:lead_id",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "leads", ":lead_id"],
+							"variable": [
+								{
+									"key": "lead_id",
+									"value": "00Q000000000000",
+									"description": "Salesforce Lead ID"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Lead",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/salesforce/leads/:lead_id",
+							"host": ["{{baseUrl}}"],
+							"path": ["salesforce", "leads", ":lead_id"],
+							"variable": [
+								{
+									"key": "lead_id",
+									"value": "00Q000000000000",
+									"description": "Salesforce Lead ID"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
